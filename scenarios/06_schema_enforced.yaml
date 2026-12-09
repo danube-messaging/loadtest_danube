@@ -1,0 +1,51 @@
+name: schema_enforced
+description: Reliable messaging with JSON Schema registered and attached via Schema Registry
+mode: pubsub
+
+danube:
+  service_url: "127.0.0.1:6650"
+
+execution:
+  warmup: "5s"
+  duration: "20s"
+  drain: "5s"
+  report_interval: "5s"
+
+topics:
+  - name: /default/bench-schema-json
+    partitions: 1
+    reliable: true
+    schema:
+      subject: bench-json-events
+      type: json_schema
+      definition: |
+        {
+          "type": "object",
+          "properties": {
+            "seq": {"type": "integer"},
+            "ts": {"type": "integer"},
+            "prod": {"type": "integer"},
+            "pad": {"type": "string"}
+          },
+          "required": ["seq", "ts", "prod"]
+        }
+
+producers:
+  - name: schema-prod
+    topic: /default/bench-schema-json
+    count: 1
+    concurrency: 1
+    rate_per_second: 500
+    message_size: 512
+
+consumers:
+  - name: schema-cons
+    topic: /default/bench-schema-json
+    subscription: bench-schema-sub
+    subscription_type: exclusive
+    count: 1
+
+assertions:
+  max_errors: 0
+  max_loss: 0
+

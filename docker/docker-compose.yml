@@ -1,0 +1,35 @@
+# Danube single-node broker for local benchmarking (Danube v0.19+)
+# Usage: docker compose up -d --wait
+
+services:
+  broker:
+    container_name: "danube-bench-broker"
+    image: ghcr.io/danube-messaging/danube:latest
+    restart: on-failure
+    environment:
+      - RUST_LOG=danube_broker=warn,danube_core=warn,openraft=warn
+    volumes:
+      - bench_data:/danube-data
+    ports:
+      - "6650:6650"
+      - "9040:9040"
+    command:
+      [
+        "up", "cluster",
+        "--single-node",
+        "--data-dir", "/danube-data",
+        "--listen", "0.0.0.0:6650",
+        "--advertised-addr", "127.0.0.1:6650",
+        "--metrics-listen", "0.0.0.0:9040",
+      ]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/6650'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  bench_data:
+    name: danube_bench_broker_data
+

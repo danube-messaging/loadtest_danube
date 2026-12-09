@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: ["**"]
 
@@ -17,16 +19,17 @@ jobs:
           go-version-file: go.mod
           cache: true
 
-      - name: Go env
-        run: |
-          go version
-          go env
-
       - name: Download dependencies
         run: go mod download
 
-      - name: Build
-        run: go build ./...
+      - name: Vet
+        run: go vet ./...
 
       - name: Test
-        run: go test ./...
+        run: go test -race -v ./...
+
+      - name: Build
+        run: go build -o bin/loadtest ./cmd/loadtest
+
+      - name: Validate scenarios
+        run: ./bin/loadtest validate scenarios/

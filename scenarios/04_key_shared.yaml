@@ -1,0 +1,39 @@
+name: key_shared
+description: Key-Shared routing across 3 partitions with per-key ordering verification
+mode: pubsub
+
+danube:
+  service_url: "127.0.0.1:6650"
+
+execution:
+  warmup: "5s"
+  duration: "20s"
+  drain: "5s"
+  report_interval: "5s"
+
+topics:
+  - name: /default/bench-key-shared
+    partitions: 3
+    reliable: true
+
+producers:
+  - name: ks-prod
+    topic: /default/bench-key-shared
+    count: 1
+    concurrency: 1
+    rate_per_second: 500
+    message_size: 512
+    key_count: 16
+
+consumers:
+  - name: ks-cons
+    topic: /default/bench-key-shared
+    subscription: bench-ks-sub
+    subscription_type: key_shared
+    count: 3
+
+assertions:
+  max_errors: 0
+  max_loss: 0
+  max_key_order_violations: 0
+

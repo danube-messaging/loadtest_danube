@@ -1,0 +1,47 @@
+name: fanout
+description: Single reliable topic delivered concurrently to 3 independent exclusive subscriptions
+mode: pubsub
+
+danube:
+  service_url: "127.0.0.1:6650"
+
+execution:
+  warmup: "5s"
+  duration: "20s"
+  drain: "5s"
+  report_interval: "5s"
+
+topics:
+  - name: /default/bench-fanout
+    partitions: 1
+    reliable: true
+
+producers:
+  - name: fanout-prod
+    topic: /default/bench-fanout
+    count: 1
+    concurrency: 1
+    rate_per_second: 500
+    message_size: 512
+
+consumers:
+  - name: fanout-a
+    topic: /default/bench-fanout
+    subscription: fanout-sub-a
+    subscription_type: exclusive
+    count: 1
+  - name: fanout-b
+    topic: /default/bench-fanout
+    subscription: fanout-sub-b
+    subscription_type: exclusive
+    count: 1
+  - name: fanout-c
+    topic: /default/bench-fanout
+    subscription: fanout-sub-c
+    subscription_type: exclusive
+    count: 1
+
+assertions:
+  max_errors: 0
+  max_loss: 0
+
