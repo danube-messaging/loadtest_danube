@@ -4,9 +4,14 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"math"
 	"os"
 	"os/signal"
 	"runtime"
+	"runtime/debug"
+	"sort"
+	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"syscall"
@@ -19,7 +24,9 @@ import (
 
 // RunOptions controls execution overrides from CLI flags.
 type RunOptions struct {
-	Label string
+	Label         string
+	DanubeVersion string
+	Topology      string
 }
 
 // Run executes a benchmark scenario through Setup -> Warmup -> Measure -> Drain and evaluates SLAs.
@@ -173,6 +180,7 @@ func expectedTotalReceives(cfg *config.Config, m *metrics.Collector) uint64 {
 func buildResult(cfg *config.Config, opts RunOptions, snap metrics.Snapshot, assertions report.AssertionReport) *report.Result {
 	totalPartitions := 0
 	anyReliable := false
+	schemaEnforced := false
 	for _, t := range cfg.Topics {
 		if t.Partitions > 0 {
 			totalPartitions += t.Partitions
@@ -182,22 +190,53 @@ func buildResult(cfg *config.Config, opts RunOptions, snap metrics.Snapshot, ass
 		if t.Reliable {
 			anyReliable = true
 		}
+		if t.Schema != nil {
+			schemaEnforced = true
+		}
 	}
 
 	prodWorkers := 0
 	msgSize := 0
+	targetRateMPS := 0
+	unthrottled := false
 	for _, p := range cfg.Producers {
 		prodWorkers += p.Count * p.Concurrency
 		msgSize = p.MessageSize
+		if p.RatePerSecond <= 0 {
+			unthrottled = true
+		} else {
+			targetRateMPS += p.Count * p.RatePerSecond
+		}
 	}
+	if unthrottled {
+		targetRateMPS = 0
+	}
+
 	consWorkers := 0
+	subNames := make(map[string]struct{})
+	subTypesSet := make(map[string]struct{})
 	for _, c := range cfg.Consumers {
 		consWorkers += c.Count
+		subNames[c.Subscription] = struct{}{}
+		if c.SubscriptionType != "" {
+			subTypesSet[c.SubscriptionType] = struct{}{}
+		}
 	}
+	subTypes := make([]string, 0, len(subTypesSet))
+	for st := range subTypesSet {
+		subTypes = append(subTypes, st)
+	}
+	sort.Strings(subTypes)
+
 	if cfg.Mode == "request_reply" && cfg.RequestReply != nil {
 		prodWorkers = cfg.RequestReply.Callers
 		consWorkers = cfg.RequestReply.Responders
 		msgSize = cfg.RequestReply.MessageSize
+		if cfg.RequestReply.RatePerSecond > 0 {
+			targetRateMPS = cfg.RequestReply.Callers * cfg.RequestReply.RatePerSecond
+		} else {
+			targetRateMPS = 0
+		}
 	}
 
 	return &report.Result{
@@ -206,26 +245,107 @@ func buildResult(cfg *config.Config, opts RunOptions, snap metrics.Snapshot, ass
 		Description:   cfg.Description,
 		Mode:          cfg.Mode,
 		Label:         opts.Label,
-		Environment: report.EnvironmentInfo{
-			OS:           runtime.GOOS,
-			Arch:         runtime.GOARCH,
-			CPUs:         runtime.NumCPU(),
-			GoVersion:    runtime.Version(),
-			ServiceURL:   cfg.Danube.ServiceURL,
-			TimestampUTC: time.Now().UTC().Format(time.RFC3339),
-		},
+		Environment:   detectEnvironment(cfg.Danube.ServiceURL, opts),
 		Workload: report.WorkloadSummary{
-			Topics:          len(cfg.Topics),
-			TotalPartitions: totalPartitions,
-			Reliable:        anyReliable,
-			MessageSize:     msgSize,
-			SenderWorkers:   prodWorkers,
-			ReceiverWorkers: consWorkers,
-			Warmup:          cfg.Execution.Warmup,
-			Duration:        cfg.Execution.Duration,
+			Topics:           len(cfg.Topics),
+			TotalPartitions:  totalPartitions,
+			Reliable:         anyReliable,
+			SchemaEnforced:   schemaEnforced,
+			SubscriptionType: strings.Join(subTypes, ", "),
+			Subscriptions:    len(subNames),
+			MessageSize:      msgSize,
+			TargetRateMPS:    targetRateMPS,
+			SenderWorkers:    prodWorkers,
+			ReceiverWorkers:  consWorkers,
+			Warmup:           cfg.Execution.Warmup,
+			Duration:         cfg.Execution.Duration,
+			Drain:            cfg.Execution.Drain,
 		},
 		Snapshot:   snap,
 		Assertions: assertions,
 	}
+}
+
+func detectEnvironment(serviceURL string, opts RunOptions) report.EnvironmentInfo {
+	topology := strings.TrimSpace(opts.Topology)
+	if topology == "" {
+		urlLower := strings.ToLower(serviceURL)
+		if strings.Contains(urlLower, "127.0.0.1") || strings.Contains(urlLower, "localhost") {
+			topology = "Local single-node (loopback)"
+		} else {
+			topology = "Remote Danube cluster"
+		}
+	}
+
+	return report.EnvironmentInfo{
+		OS:            runtime.GOOS,
+		Arch:          runtime.GOARCH,
+		Kernel:        readKernelRelease(),
+		CPUModel:      readCPUModel(),
+		CPUs:          runtime.NumCPU(),
+		MemoryTotalGB: readMemoryTotalGB(),
+		GoVersion:     runtime.Version(),
+		ClientVersion: readDanubeGoVersion(),
+		DanubeVersion: strings.TrimSpace(opts.DanubeVersion),
+		Topology:      topology,
+		ServiceURL:    serviceURL,
+		TimestampUTC:  time.Now().UTC().Format(time.RFC3339),
+	}
+}
+
+func readDanubeGoVersion() string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return ""
+	}
+	for _, dep := range info.Deps {
+		if dep.Path == "github.com/danube-messaging/danube-go" {
+			return dep.Version
+		}
+	}
+	return ""
+}
+
+func readKernelRelease() string {
+	b, err := os.ReadFile("/proc/sys/kernel/osrelease")
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(b))
+}
+
+func readCPUModel() string {
+	b, err := os.ReadFile("/proc/cpuinfo")
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(line, "model name") {
+			if _, val, ok := strings.Cut(line, ":"); ok {
+				return strings.TrimSpace(val)
+			}
+		}
+	}
+	return ""
+}
+
+func readMemoryTotalGB() float64 {
+	b, err := os.ReadFile("/proc/meminfo")
+	if err != nil {
+		return 0
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		if strings.HasPrefix(line, "MemTotal:") {
+			fields := strings.Fields(line)
+			if len(fields) >= 2 {
+				kb, err := strconv.ParseFloat(fields[1], 64)
+				if err == nil && kb > 0 {
+					return math.Round((kb/(1024*1024))*10) / 10
+				}
+			}
+			break
+		}
+	}
+	return 0
 }
 

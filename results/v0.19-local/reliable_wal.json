@@ -1,0 +1,114 @@
+{
+  "schema_version": "2.0",
+  "scenario_name": "reliable_wal",
+  "description": "Durable WAL-backed publish and end-to-end latency across 3 partitions",
+  "mode": "pubsub",
+  "label": "v0.19-local",
+  "environment": {
+    "os": "linux",
+    "arch": "amd64",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 275HX",
+    "cpus": 24,
+    "memory_total_gb": 15.3,
+    "go_version": "go1.27.4",
+    "client_version": "v0.8.0",
+    "danube_version": "danube 0.19.0 (ghcr.io/danube-messaging/danube:latest)",
+    "topology": "Local laptop (WSL2) — single-node Docker broker",
+    "service_url": "127.0.0.1:6650",
+    "timestamp_utc": "2026-12-09T19:07:06Z"
+  },
+  "workload": {
+    "topics": 1,
+    "total_partitions": 3,
+    "reliable": true,
+    "subscription_type": "shared",
+    "subscriptions": 1,
+    "message_size": 1024,
+    "target_rate_mps": 3000,
+    "sender_workers": 4,
+    "receiver_workers": 2,
+    "warmup": "5s",
+    "duration": "20s",
+    "drain": "5s"
+  },
+  "snapshot": {
+    "elapsed_sec": 20.002238563,
+    "messages_sent": 60001,
+    "messages_received": 60001,
+    "bytes_sent": 61441024,
+    "bytes_received": 61441024,
+    "tx_mps": 2999.714247533745,
+    "rx_mps": 2999.714247533745,
+    "tx_mb_per_sec": 2.929408444857173,
+    "rx_mb_per_sec": 2.929408444857173,
+    "publish_latency": {
+      "samples": 60001,
+      "min_ms": 0.309,
+      "p50_ms": 0.662,
+      "p95_ms": 1.115,
+      "p99_ms": 1.444,
+      "p999_ms": 2.843,
+      "max_ms": 6.811
+    },
+    "e2e_latency": {
+      "samples": 60001,
+      "min_ms": 0.308,
+      "p50_ms": 0.674,
+      "p95_ms": 1.129,
+      "p99_ms": 1.521,
+      "p999_ms": 6.047,
+      "max_ms": 24.399
+    },
+    "estimated_loss": 0,
+    "duplicates": 0,
+    "redeliveries": 0,
+    "key_order_violations": 0,
+    "errors": 0,
+    "integrity_breakdown": [
+      {
+        "topic": "/default/bench-reliable-wal-1796843177135-1",
+        "subscription": "bench-wal-sub",
+        "producer_idx": 0,
+        "min_seq": 1,
+        "max_seq": 15000,
+        "unique_seen": 15000,
+        "loss": 0,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-reliable-wal-1796843177135-1",
+        "subscription": "bench-wal-sub",
+        "producer_idx": 1,
+        "min_seq": 1,
+        "max_seq": 14999,
+        "unique_seen": 14999,
+        "loss": 0,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-reliable-wal-1796843177135-1",
+        "subscription": "bench-wal-sub",
+        "producer_idx": 2,
+        "min_seq": 1,
+        "max_seq": 15000,
+        "unique_seen": 15000,
+        "loss": 0,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-reliable-wal-1796843177135-1",
+        "subscription": "bench-wal-sub",
+        "producer_idx": 3,
+        "min_seq": 1,
+        "max_seq": 14999,
+        "unique_seen": 14999,
+        "loss": 0,
+        "duplicates": 0
+      }
+    ]
+  },
+  "assertions": {
+    "passed": true
+  }
+}

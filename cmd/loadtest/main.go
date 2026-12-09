@@ -54,6 +54,19 @@ func addCommonFlags(cmd *cobra.Command) {
 	cmd.Flags().String("warmup", "", "Override warmup duration (e.g. 5s)")
 	cmd.Flags().String("drain", "", "Override drain duration (e.g. 5s)")
 	cmd.Flags().String("label", "", "Label to attach to benchmark report metadata")
+	cmd.Flags().String("danube-version", "", "Danube broker version/image to record in report metadata (e.g. v0.19.0)")
+	cmd.Flags().String("topology", "", "Execution topology description (e.g. 'Local laptop (WSL2) — single-node Docker broker')")
+}
+
+func runOptionsFromCmd(cmd *cobra.Command) runner.RunOptions {
+	label, _ := cmd.Flags().GetString("label")
+	danubeVer, _ := cmd.Flags().GetString("danube-version")
+	topology, _ := cmd.Flags().GetString("topology")
+	return runner.RunOptions{
+		Label:         label,
+		DanubeVersion: danubeVer,
+		Topology:      topology,
+	}
 }
 
 var runCmd = &cobra.Command{
@@ -62,7 +75,6 @@ var runCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		cfgPath, _ := cmd.Flags().GetString("config")
 		exportDir, _ := cmd.Flags().GetString("export")
-		label, _ := cmd.Flags().GetString("label")
 		uniqueTopics, _ := cmd.Flags().GetBool("unique-topics")
 
 		cfg, err := loadAndPrepare(cmd, cfgPath, uniqueTopics, fmt.Sprintf("%d", time.Now().UnixMilli()))
@@ -70,7 +82,7 @@ var runCmd = &cobra.Command{
 			return err
 		}
 
-		res, err := runner.Run(cfg, runner.RunOptions{Label: label})
+		res, err := runner.Run(cfg, runOptionsFromCmd(cmd))
 		if err != nil {
 			return err
 		}
@@ -97,7 +109,7 @@ var suiteCmd = &cobra.Command{
 	RunE: func(cmd *cobra.Command, args []string) error {
 		dir, _ := cmd.Flags().GetString("dir")
 		outDir, _ := cmd.Flags().GetString("out")
-		label, _ := cmd.Flags().GetString("label")
+		opts := runOptionsFromCmd(cmd)
 		uniqueTopics, _ := cmd.Flags().GetBool("unique-topics")
 
 		files, err := discoverYAMLFiles(dir)
@@ -120,7 +132,7 @@ var suiteCmd = &cobra.Command{
 			}
 
 			fmt.Printf("\n>>> Running scenario [%d/%d]: %s (%s)\n", idx+1, len(files), cfg.Name, filepath.Base(file))
-			res, err := runner.Run(cfg, runner.RunOptions{Label: label})
+			res, err := runner.Run(cfg, opts)
 			if err != nil {
 				return fmt.Errorf("scenario %s failed: %w", cfg.Name, err)
 			}
@@ -131,12 +143,12 @@ var suiteCmd = &cobra.Command{
 			}
 		}
 
-		if err := report.WriteSuiteFiles(outDir, label, results); err != nil {
+		if err := report.WriteSuiteFiles(outDir, opts.Label, results); err != nil {
 			return fmt.Errorf("write suite files: %w", err)
 		}
 
 		fmt.Println()
-		fmt.Println(report.RenderSuiteMarkdown(label, results))
+		fmt.Println(report.RenderSuiteMarkdown(opts.Label, results))
 		fmt.Printf("Suite results written to %s/summary.json and %s/summary.md\n", outDir, outDir)
 
 		if anyFailed {

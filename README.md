@@ -17,7 +17,12 @@ go build -o bin/loadtest ./cmd/loadtest
 ./bin/loadtest validate scenarios/
 
 # 4. Run the full benchmark suite and export Markdown + JSON reports
-./bin/loadtest suite --dir scenarios --label "local-v0.19" --out results/
+go run ./cmd/loadtest suite \
+  --dir scenarios \
+  --label "v0.19-local" \
+  --danube-version "0.19.0 (ghcr.io/danube-messaging/danube:latest)" \
+  --topology "Local laptop — single-node Docker broker" \
+  --out results/v0.19-local
 
 # 5. Stop and clean up the local broker
 cd docker && docker compose down -v
@@ -47,11 +52,15 @@ Run a single scenario with custom overrides:
 
 ## Comparing Runs Across Releases
 
-`loadtest suite` writes `summary.json` and `summary.md` with host hardware context (OS, arch, CPU count, Go version) and metrics. Diff any two runs with:
+`loadtest suite` writes `summary.json`, per-scenario JSON files, and a human-readable `summary.md` (with Danube version, topology, host hardware, workload details, interpretation, and raw metrics). Pass `--danube-version` and `--topology` to record deployment metadata cleanly, and diff any two runs with:
 
 ```bash
-./bin/loadtest compare results-v0.19/summary.json results-v0.20/summary.json
+./bin/loadtest compare results/v0.19-local/summary.json results/v0.20-local/summary.json
 ```
+
+## Published Baselines
+
+- [`results/v0.19-local/summary.md`](results/v0.19-local/summary.md) — **Danube `v0.19.0` local laptop single-node baseline** (Docker single-node broker + `loadtest` on the same host over loopback; intended for feature verification and release-over-release comparisons rather than production cluster capacity limits).
 
 ## Interpreting Results Accurately
 

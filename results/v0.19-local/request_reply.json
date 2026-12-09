@@ -1,0 +1,70 @@
+{
+  "schema_version": "2.0",
+  "scenario_name": "request_reply",
+  "description": "Correlated request-reply RPC round-trip latency",
+  "mode": "request_reply",
+  "label": "v0.19-local",
+  "environment": {
+    "os": "linux",
+    "arch": "amd64",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 275HX",
+    "cpus": 24,
+    "memory_total_gb": 15.3,
+    "go_version": "go1.27.4",
+    "client_version": "v0.8.0",
+    "danube_version": "danube 0.19.0 (ghcr.io/danube-messaging/danube:latest)",
+    "topology": "Local laptop (WSL2) — single-node Docker broker",
+    "service_url": "127.0.0.1:6650",
+    "timestamp_utc": "2026-12-09T19:08:10Z"
+  },
+  "workload": {
+    "topics": 0,
+    "total_partitions": 0,
+    "reliable": false,
+    "message_size": 256,
+    "target_rate_mps": 20,
+    "sender_workers": 2,
+    "receiver_workers": 2,
+    "warmup": "2s",
+    "duration": "15s",
+    "drain": "2s"
+  },
+  "snapshot": {
+    "elapsed_sec": 15.001376924,
+    "messages_sent": 300,
+    "messages_received": 300,
+    "bytes_sent": 76800,
+    "bytes_received": 76800,
+    "tx_mps": 19.99816426984406,
+    "rx_mps": 19.99816426984406,
+    "tx_mb_per_sec": 0.004882364323692398,
+    "rx_mb_per_sec": 0.004882364323692398,
+    "publish_latency": {
+      "samples": 300,
+      "min_ms": 7.056,
+      "p50_ms": 10.791,
+      "p95_ms": 13.671,
+      "p99_ms": 14.599,
+      "p999_ms": 17.759,
+      "max_ms": 17.759
+    },
+    "e2e_latency": {
+      "samples": 300,
+      "min_ms": 7.056,
+      "p50_ms": 10.791,
+      "p95_ms": 13.671,
+      "p99_ms": 14.599,
+      "p999_ms": 17.759,
+      "max_ms": 17.759
+    },
+    "estimated_loss": 0,
+    "duplicates": 0,
+    "redeliveries": 0,
+    "key_order_violations": 0,
+    "errors": 0
+  },
+  "assertions": {
+    "passed": true
+  }
+}

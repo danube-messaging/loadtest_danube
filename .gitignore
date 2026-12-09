@@ -25,5 +25,7 @@ go.work.sum
 # env file
 .env
 
-# benchmark output
-results/
+# temporary benchmark runs (keep versioned baselines under results/v*/)
+results/tmp*/
+results/smoke*/
+results/scratch*/
