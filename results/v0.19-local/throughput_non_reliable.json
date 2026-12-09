@@ -1,0 +1,193 @@
+{
+  "schema_version": "2.0",
+  "scenario_name": "throughput_non_reliable",
+  "description": "Maximum unthrottled non-reliable throughput across 3 partitions",
+  "mode": "pubsub",
+  "label": "v0.19-local",
+  "environment": {
+    "os": "linux",
+    "arch": "amd64",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 275HX",
+    "cpus": 24,
+    "memory_total_gb": 15.3,
+    "go_version": "go1.27.4",
+    "client_version": "v0.8.0",
+    "danube_version": "danube 0.19.0 (ghcr.io/danube-messaging/danube:latest)",
+    "topology": "Local laptop (WSL2) — single-node Docker broker",
+    "service_url": "127.0.0.1:6650",
+    "timestamp_utc": "2026-12-09T19:06:43Z"
+  },
+  "workload": {
+    "topics": 1,
+    "total_partitions": 3,
+    "reliable": false,
+    "subscription_type": "shared",
+    "subscriptions": 1,
+    "message_size": 1024,
+    "sender_workers": 12,
+    "receiver_workers": 3,
+    "warmup": "5s",
+    "duration": "20s",
+    "drain": "3s"
+  },
+  "snapshot": {
+    "elapsed_sec": 20.617410692,
+    "messages_sent": 269292,
+    "messages_received": 249837,
+    "bytes_sent": 275755008,
+    "bytes_received": 255833088,
+    "tx_mps": 13061.38797072569,
+    "rx_mps": 12117.768022972066,
+    "tx_mb_per_sec": 12.755261690161806,
+    "rx_mb_per_sec": 11.833757834933659,
+    "publish_latency": {
+      "samples": 269292,
+      "min_ms": 0.067,
+      "p50_ms": 0.867,
+      "p95_ms": 1.735,
+      "p99_ms": 1.931,
+      "p999_ms": 2.339,
+      "max_ms": 5.699
+    },
+    "e2e_latency": {
+      "samples": 249837,
+      "min_ms": 49.92,
+      "p50_ms": 62.431,
+      "p95_ms": 70.975,
+      "p99_ms": 82.111,
+      "p999_ms": 92.415,
+      "max_ms": 99.071
+    },
+    "estimated_loss": 20215,
+    "duplicates": 3,
+    "redeliveries": 0,
+    "key_order_violations": 0,
+    "errors": 0,
+    "integrity_breakdown": [
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 0,
+        "min_seq": 1,
+        "max_seq": 23393,
+        "unique_seen": 21614,
+        "loss": 1779,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 1,
+        "min_seq": 1,
+        "max_seq": 23780,
+        "unique_seen": 22005,
+        "loss": 1775,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 2,
+        "min_seq": 1,
+        "max_seq": 24087,
+        "unique_seen": 22253,
+        "loss": 1834,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 3,
+        "min_seq": 1,
+        "max_seq": 22337,
+        "unique_seen": 20687,
+        "loss": 1650,
+        "duplicates": 1
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 4,
+        "min_seq": 1,
+        "max_seq": 22272,
+        "unique_seen": 20608,
+        "loss": 1664,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 5,
+        "min_seq": 1,
+        "max_seq": 21389,
+        "unique_seen": 19792,
+        "loss": 1597,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 6,
+        "min_seq": 1,
+        "max_seq": 22009,
+        "unique_seen": 20326,
+        "loss": 1683,
+        "duplicates": 1
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 7,
+        "min_seq": 1,
+        "max_seq": 22204,
+        "unique_seen": 20516,
+        "loss": 1688,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 8,
+        "min_seq": 1,
+        "max_seq": 21001,
+        "unique_seen": 19413,
+        "loss": 1588,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 9,
+        "min_seq": 1,
+        "max_seq": 21599,
+        "unique_seen": 19992,
+        "loss": 1607,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 10,
+        "min_seq": 1,
+        "max_seq": 22633,
+        "unique_seen": 20954,
+        "loss": 1679,
+        "duplicates": 0
+      },
+      {
+        "topic": "/default/bench-non-reliable-1796843177135-0",
+        "subscription": "bench-nr-sub",
+        "producer_idx": 11,
+        "min_seq": 1,
+        "max_seq": 22564,
+        "unique_seen": 20893,
+        "loss": 1671,
+        "duplicates": 1
+      }
+    ]
+  },
+  "assertions": {
+    "passed": true
+  }
+}

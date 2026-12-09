@@ -1,0 +1,25 @@
+name: request_reply
+description: Correlated request-reply RPC round-trip latency
+mode: request_reply
+
+danube:
+  service_url: "127.0.0.1:6650"
+
+execution:
+  warmup: "2s"
+  duration: "15s"
+  drain: "2s"
+  report_interval: "5s"
+
+request_reply:
+  request_topic: /default/bench-rr-req
+  reply_topic: /default/bench-rr-rep
+  responders: 2
+  callers: 2
+  rate_per_second: 10
+  message_size: 256
+  timeout: "5s"
+
+assertions:
+  max_errors: 0
+

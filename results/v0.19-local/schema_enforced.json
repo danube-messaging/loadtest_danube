@@ -1,0 +1,85 @@
+{
+  "schema_version": "2.0",
+  "scenario_name": "schema_enforced",
+  "description": "Reliable messaging with JSON Schema registered and attached via Schema Registry",
+  "mode": "pubsub",
+  "label": "v0.19-local",
+  "environment": {
+    "os": "linux",
+    "arch": "amd64",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 275HX",
+    "cpus": 24,
+    "memory_total_gb": 15.3,
+    "go_version": "go1.27.4",
+    "client_version": "v0.8.0",
+    "danube_version": "danube 0.19.0 (ghcr.io/danube-messaging/danube:latest)",
+    "topology": "Local laptop (WSL2) — single-node Docker broker",
+    "service_url": "127.0.0.1:6650",
+    "timestamp_utc": "2026-12-09T19:08:34Z"
+  },
+  "workload": {
+    "topics": 1,
+    "total_partitions": 1,
+    "reliable": true,
+    "schema_enforced": true,
+    "subscription_type": "exclusive",
+    "subscriptions": 1,
+    "message_size": 512,
+    "target_rate_mps": 500,
+    "sender_workers": 1,
+    "receiver_workers": 1,
+    "warmup": "5s",
+    "duration": "20s",
+    "drain": "5s"
+  },
+  "snapshot": {
+    "elapsed_sec": 20.001652948,
+    "messages_sent": 10000,
+    "messages_received": 10000,
+    "bytes_sent": 4908890,
+    "bytes_received": 4908890,
+    "tx_mps": 499.9586797150141,
+    "rx_mps": 499.9586797150141,
+    "tx_mb_per_sec": 0.23405477173483236,
+    "rx_mb_per_sec": 0.23405477173483236,
+    "publish_latency": {
+      "samples": 10000,
+      "min_ms": 0.343,
+      "p50_ms": 0.452,
+      "p95_ms": 0.603,
+      "p99_ms": 0.785,
+      "p999_ms": 1.507,
+      "max_ms": 3.965
+    },
+    "e2e_latency": {
+      "samples": 10000,
+      "min_ms": 0.354,
+      "p50_ms": 0.465,
+      "p95_ms": 0.618,
+      "p99_ms": 0.795,
+      "p999_ms": 1.552,
+      "max_ms": 4.009
+    },
+    "estimated_loss": 0,
+    "duplicates": 0,
+    "redeliveries": 0,
+    "key_order_violations": 0,
+    "errors": 0,
+    "integrity_breakdown": [
+      {
+        "topic": "/default/bench-schema-json-1796843177135-5",
+        "subscription": "bench-schema-sub",
+        "producer_idx": 0,
+        "min_seq": 1,
+        "max_seq": 9999,
+        "unique_seen": 9999,
+        "loss": 0,
+        "duplicates": 0
+      }
+    ]
+  },
+  "assertions": {
+    "passed": true
+  }
+}

@@ -1,0 +1,36 @@
+name: throughput_non_reliable
+description: Maximum unthrottled non-reliable throughput across 3 partitions
+mode: pubsub
+
+danube:
+  service_url: "127.0.0.1:6650"
+
+execution:
+  warmup: "5s"
+  duration: "20s"
+  drain: "3s"
+  report_interval: "5s"
+
+topics:
+  - name: /default/bench-non-reliable
+    partitions: 3
+    reliable: false
+
+producers:
+  - name: nr-prod
+    topic: /default/bench-non-reliable
+    count: 3
+    concurrency: 4
+    rate_per_second: 0
+    message_size: 1024
+
+consumers:
+  - name: nr-cons
+    topic: /default/bench-non-reliable
+    subscription: bench-nr-sub
+    subscription_type: shared
+    count: 3
+
+assertions:
+  max_errors: 0
+

@@ -1,0 +1,84 @@
+{
+  "schema_version": "2.0",
+  "scenario_name": "key_shared",
+  "description": "Key-Shared routing across 3 partitions with per-key ordering verification",
+  "mode": "pubsub",
+  "label": "v0.19-local",
+  "environment": {
+    "os": "linux",
+    "arch": "amd64",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 275HX",
+    "cpus": 24,
+    "memory_total_gb": 15.3,
+    "go_version": "go1.27.4",
+    "client_version": "v0.8.0",
+    "danube_version": "danube 0.19.0 (ghcr.io/danube-messaging/danube:latest)",
+    "topology": "Local laptop (WSL2) — single-node Docker broker",
+    "service_url": "127.0.0.1:6650",
+    "timestamp_utc": "2026-12-09T19:07:53Z"
+  },
+  "workload": {
+    "topics": 1,
+    "total_partitions": 3,
+    "reliable": true,
+    "subscription_type": "key_shared",
+    "subscriptions": 1,
+    "message_size": 512,
+    "target_rate_mps": 500,
+    "sender_workers": 1,
+    "receiver_workers": 3,
+    "warmup": "5s",
+    "duration": "20s",
+    "drain": "5s"
+  },
+  "snapshot": {
+    "elapsed_sec": 20.003759404,
+    "messages_sent": 10000,
+    "messages_received": 10000,
+    "bytes_sent": 5120000,
+    "bytes_received": 5120000,
+    "tx_mps": 499.90603256307793,
+    "rx_mps": 499.90603256307793,
+    "tx_mb_per_sec": 0.2440947424624404,
+    "rx_mb_per_sec": 0.2440947424624404,
+    "publish_latency": {
+      "samples": 10000,
+      "min_ms": 0.362,
+      "p50_ms": 0.461,
+      "p95_ms": 0.592,
+      "p99_ms": 0.703,
+      "p999_ms": 1.066,
+      "max_ms": 1.469
+    },
+    "e2e_latency": {
+      "samples": 10000,
+      "min_ms": 0.001,
+      "p50_ms": 0.466,
+      "p95_ms": 0.602,
+      "p99_ms": 0.709,
+      "p999_ms": 1.089,
+      "max_ms": 1.644
+    },
+    "estimated_loss": 0,
+    "duplicates": 0,
+    "redeliveries": 0,
+    "key_order_violations": 0,
+    "errors": 0,
+    "integrity_breakdown": [
+      {
+        "topic": "/default/bench-key-shared-1796843177135-3",
+        "subscription": "bench-ks-sub",
+        "producer_idx": 0,
+        "min_seq": 1,
+        "max_seq": 9999,
+        "unique_seen": 9999,
+        "loss": 0,
+        "duplicates": 0
+      }
+    ]
+  },
+  "assertions": {
+    "passed": true
+  }
+}

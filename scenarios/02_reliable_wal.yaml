@@ -1,0 +1,37 @@
+name: reliable_wal
+description: Durable WAL-backed publish and end-to-end latency across 3 partitions
+mode: pubsub
+
+danube:
+  service_url: "127.0.0.1:6650"
+
+execution:
+  warmup: "5s"
+  duration: "20s"
+  drain: "5s"
+  report_interval: "5s"
+
+topics:
+  - name: /default/bench-reliable-wal
+    partitions: 3
+    reliable: true
+
+producers:
+  - name: wal-prod
+    topic: /default/bench-reliable-wal
+    count: 2
+    concurrency: 2
+    rate_per_second: 1500
+    message_size: 1024
+
+consumers:
+  - name: wal-cons
+    topic: /default/bench-reliable-wal
+    subscription: bench-wal-sub
+    subscription_type: shared
+    count: 2
+
+assertions:
+  max_errors: 0
+  max_loss: 0
+
