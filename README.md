@@ -37,7 +37,7 @@ cd docker && docker compose down -v
 | [`03_fanout.yaml`](scenarios/03_fanout.yaml) | 1 reliable topic fanned out to 3 independent `exclusive` subscriptions |
 | [`04_key_shared.yaml`](scenarios/04_key_shared.yaml) | `key_shared` subscriptions using `SendWithKey` + per-key order verification |
 | [`05_request_reply.yaml`](scenarios/05_request_reply.yaml) | `RequestReply` RPC round-trip latency across responders & callers |
-| [`06_schema_enforced.yaml`](scenarios/06_schema_enforced.yaml) | JSON Schema registered in Schema Registry & attached to producer |
+| [`06_schema_enforced.yaml`](scenarios/06_schema_enforced.yaml) | JSON Schema registered, producers publish with it, topic bound with `validation_policy: enforce` |
 
 Run a single scenario with custom overrides:
 

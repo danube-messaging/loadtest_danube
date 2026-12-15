@@ -48,8 +48,11 @@ type Topic struct {
 
 type SchemaConfig struct {
 	Subject    string `yaml:"subject,omitempty"`
-	Type       string `yaml:"type"` // json_schema | avro | protobuf | bytes | string | number
+	Type       string `yaml:"type"` // json_schema | avro | bytes | string | number
 	Definition string `yaml:"definition,omitempty"`
+	// ValidationPolicy binds the topic to the subject once producers created it:
+	// none | warn | enforce. Empty leaves the topic unbound (producers never bind it).
+	ValidationPolicy string `yaml:"validation_policy,omitempty"`
 }
 
 type ProducerGroup struct {
@@ -113,7 +116,7 @@ func (s *SchemaConfig) NeedsRegistration() bool {
 		return false
 	}
 	switch strings.ToLower(s.Type) {
-	case "json_schema", "avro", "protobuf":
+	case "json_schema", "avro":
 		return true
 	default:
 		return false

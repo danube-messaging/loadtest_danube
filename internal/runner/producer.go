@@ -104,7 +104,31 @@ func setupProducers(ctx context.Context, cfg *config.Config, m *metrics.Collecto
 		}
 	}
 
+	if err := bindSchemas(ctx, client, cfg); err != nil {
+		pool.closeAll()
+		return nil, err
+	}
 	return pool, nil
+}
+
+// bindSchemas binds topics to their subject where the scenario asks for a
+// validation policy. Producers never bind a topic, and a topic must exist to be
+// bound, so this runs after the producers created their topics.
+func bindSchemas(ctx context.Context, client *danube.DanubeClient, cfg *config.Config) error {
+	produced := make(map[string]bool, len(cfg.Producers))
+	for _, pg := range cfg.Producers {
+		produced[pg.Topic] = true
+	}
+	for _, t := range cfg.Topics {
+		if t.Schema == nil || t.Schema.ValidationPolicy == "" || !produced[t.Name] {
+			continue
+		}
+		_, err := client.Schema().ConfigureTopicSchema(ctx, t.Name, t.SchemaSubject(), t.Schema.ValidationPolicy, false)
+		if err != nil {
+			return fmt.Errorf("bind topic %s to schema %s: %w", t.Name, t.SchemaSubject(), err)
+		}
+	}
+	return nil
 }
 
 func (p *producerPool) start(sendCtx context.Context, wg *sync.WaitGroup) {

@@ -67,13 +67,21 @@ func validatePubSub(cfg *Config) []error {
 		}
 		if t.Schema != nil {
 			switch strings.ToLower(t.Schema.Type) {
-			case "json_schema", "avro", "protobuf":
+			case "json_schema", "avro":
 				if strings.TrimSpace(t.Schema.Definition) == "" {
 					errs = append(errs, fmt.Errorf("topic %q schema.definition is required for %s", t.Name, t.Schema.Type))
 				}
-			case "bytes", "string", "number", "json":
+			case "bytes", "string", "number":
 			default:
-				errs = append(errs, fmt.Errorf("topic %q unsupported schema.type %q", t.Name, t.Schema.Type))
+				errs = append(errs, fmt.Errorf("topic %q unsupported schema.type %q (json_schema, avro, bytes, string, number)", t.Name, t.Schema.Type))
+			}
+			switch t.Schema.ValidationPolicy {
+			case "", "none", "warn", "enforce":
+			default:
+				errs = append(errs, fmt.Errorf("topic %q unsupported schema.validation_policy %q (none, warn, enforce)", t.Name, t.Schema.ValidationPolicy))
+			}
+			if t.Schema.ValidationPolicy != "" && !t.Schema.NeedsRegistration() {
+				errs = append(errs, fmt.Errorf("topic %q schema.validation_policy needs a json_schema or avro schema", t.Name))
 			}
 		}
 		topicSet[t.Name] = t
